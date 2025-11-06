@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresh Market - Contact</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body{margin:0;font-family:'Poppins',sans-serif;background:#f4f9ff;color:#333;line-height:1.5}
+    header{background:#00820f;padding:15px 30px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.05);position:sticky;top:0;z-index:1000}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:44px;height:44px;border-radius:8px;background:#c4fe87;display:flex;align-items:center;justify-content:center;color:#008f15;font-weight:700}
+    nav{display:flex;gap:18px;align-items:center}
+    nav a{text-decoration:none;font-weight:600;color:#fff;transition:.2s}
+    nav a:hover{color:#ffd54f}
+    .nav-search-box{display:flex;align-items:center;border:1px solid #ccc;border-radius:6px;overflow:hidden;background:#fff}
+    .nav-search{border:none;padding:6px 10px;font-size:14px;outline:none}
+    .nav-search-btn{border:none;background:#8cf826;color:#000;padding:6px 10px;cursor:pointer;font-size:16px}
+    .btn{background:#ffd54f;color:#000;padding:8px 16px;border-radius:6px;text-decoration:none;font-weight:600}
+
+    /* Contact Section */
+    .contact{max-width:1000px;margin:40px auto;padding:0 30px}
+    .contact h2{color:#00820f;margin-bottom:20px}
+    .contact-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+    .card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 6px 15px rgba(0,0,0,.08);transition:.3s}
+    .card:hover{transform:translateY(-6px);box-shadow:0 10px 25px rgba(0,0,0,.12)}
+    .card h3{margin-top:0;color:#2e7d32}
+    .faq-list li{margin:10px 0}
+    .contact-form{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+    .contact-form input,.contact-form textarea{padding:10px;border-radius:6px;border:1px solid #ccc;font-size:14px}
+    .contact-form button{background:#2e7d32;color:#fff;border:none;padding:10px;border-radius:6px;font-weight:600;cursor:pointer}
+    .contact-form button:hover{background:#256628}
+
+    /* Footer */
+    .footer{background:#2e7d32;color:#fff;padding:50px 30px 20px;margin-top:40px}
+    .footer-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:30px;max-width:1200px;margin:auto}
+    .footer h3,.footer h4{margin-bottom:15px;font-weight:700}
+    .footer p{font-size:14px;color:#f0f0f0}
+    .footer ul{list-style:none;padding:0;margin:0}
+    .footer ul li{margin:8px 0}
+    .footer ul li a{text-decoration:none;color:#eee;font-size:14px;transition:.2s}
+    .footer ul li a:hover{color:#ffd54f}
+    .newsletter{display:flex;gap:8px;margin-bottom:15px}
+    .newsletter input{flex:1;padding:10px;border-radius:6px;border:none;outline:none}
+    .newsletter button{background:#ffd54f;color:#000;border:none;padding:10px 16px;border-radius:6px;cursor:pointer;font-weight:600}
+    .social a{display:inline-block;margin-right:10px}
+    .social img{width:22px;height:22px;filter:brightness(0) invert(1);transition:.3s}
+    .social img:hover{transform:scale(1.2)}
+    .footer-bottom{text-align:center;margin-top:30px;font-size:13px;border-top:1px solid rgba(255,255,255,.2);padding-top:15px}
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="logo">FM</div>
+      <div>
+        <div style="font-weight:800;color:#fff">Fresh Market</div>
+        <div style="font-size:12px;color:#fff">Fresh fruits, vegetables & more</div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-search-box">
+        <input type="text" placeholder="Search..." class="nav-search">
+        <button class="nav-search-btn">🔍</button>
+      </div>
+      <a href="index.html">Home</a>
+      <a href="category.html">Category</a>
+      <a href="contact.html">Contact</a>
+      <a href="account.html">My Account</a>
+      <a href="admin.html">Admin</a>
+      <a href="cart.html">🛒(0)</a>
+    </nav>
+  </header>
+
+  <!-- Contact Content -->
+  <section class="contact">
+    <h2>📞 Help / FAQ / Contact</h2>
+    <div class="contact-cards">
+
+      <div class="card">
+        <h3>❓ Frequently Asked Questions</h3>
+        <ul class="faq-list">
+          <li>How do I place an order?</li>
+          <li>What are the delivery timings?</li>
+          <li>How can I return a product?</li>
+          <li>Do you offer same-day delivery?</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>💬 Customer Support</h3>
+        <p>Email: support@freshmarket.com</p>
+        <p>Phone: +91-9064899089</p>
+        <p>Available: Mon–Sat (9 AM – 7 PM)</p>
+      </div>
+
+      <div class="card">
+        <h3>📩 Contact Us</h3>
+        <form class="contact-form">
+          <input type="text" placeholder="Your Name" required>
+          <input type="email" placeholder="Your Email" required>
+          <textarea rows="4" placeholder="Your Message" required></textarea>
+          <button type="submit">Send Message</button>
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div>
+        <h3>Fresh Market</h3>
+        <p>Your trusted online store for fresh vegetables, fruits, dairy, and more. Quality products delivered at your doorstep.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="index.html">🏠 Home</a></li>
+          <li><a href="shop.html">🛒 Shop Now</a></li>
+          <li><a href="category.html">📂 Categories</a></li>
+          <li><a href="contact.html">📞 Contact Us</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Customer Support</h4>
+        <ul>
+          <li><a href="#">📌 FAQ</a></li>
+          <li><a href="#">📄 Terms & Conditions</a></li>
+          <li><a href="#">🔒 Privacy Policy</a></li>
+          <li><a href="#">💬 Help Center</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Stay Updated</h4>
+        <form class="newsletter">
+          <input type="email" placeholder="Enter your email" required>
+          <button type="submit">Subscribe</button>
+        </form>
+        <div class="social">
+          <a href="#"><img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" alt="Facebook"></a>
+          <a href="#"><img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" alt="Instagram"></a>
+          <a href="#"><img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/twitter.svg" alt="Twitter"></a>
+          <a href="#"><img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/youtube.svg" alt="YouTube"></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Fresh Market. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

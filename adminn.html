@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Fresh Market — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#2e7d32;--bg:#f5f7fa;--card:#fff}
+  *{box-sizing:border-box;font-family:'Poppins',sans-serif}
+  body{margin:0;background:var(--bg);color:#222}
+  header{background:var(--green);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+  header h1{font-size:18px;margin:0}
+  .container{display:flex;min-height:calc(100vh - 64px)}
+  nav.sidebar{width:240px;background:#fff;padding:18px;border-right:1px solid rgba(0,0,0,.06)}
+  nav.sidebar a{display:block;padding:10px 12px;color:#333;text-decoration:none;border-radius:8px;margin-bottom:6px;font-weight:600}
+  nav.sidebar a.active{background:var(--green);color:#fff}
+  main{flex:1;padding:20px}
+  .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.06);margin-bottom:18px}
+  .flex{display:flex;gap:12px;align-items:center}
+  .grid{display:grid;gap:12px}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  .small{font-size:13px;color:#666}
+  button.btn{background:var(--green);color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700}
+  button.ghost{background:transparent;border:1px solid #ddd;color:#333;padding:8px 12px;border-radius:8px}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:8px 10px;border-bottom:1px solid #eee;text-align:left;font-size:14px}
+  .muted{color:#666}
+  .actions button{margin-right:6px}
+  input,select,textarea{padding:8px;border-radius:8px;border:1px solid #ddd;width:100%}
+  label{display:block;font-weight:600;margin-bottom:6px}
+  .right{margin-left:auto}
+  .hidden{display:none}
+  .img-thumb{width:90px;height:70px;object-fit:cover;border-radius:8px;border:1px solid #eee}
+  .row{display:flex;gap:12px;align-items:center}
+  .stat{padding:14px;border-radius:10px;background:linear-gradient(180deg,#fff,#f8fff8);text-align:center}
+  .stat h3{margin:0;font-size:20px;color:var(--green)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:40}
+  .modal .box{width:860px;max-width:96%;background:#fff;padding:18px;border-radius:10px;max-height:90vh;overflow:auto}
+  .tiny{font-size:13px;color:#777}
+  .tag{display:inline-block;padding:4px 8px;border-radius:999px;background:#e8f5e9;color:var(--green);font-weight:700}
+  footer{padding:12px 18px;text-align:center;color:#666;font-size:13px}
+  .file-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .file-preview img{width:110px;height:80px;object-fit:cover;border-radius:8px}
+  .danger{background:#e53935;color:#fff}
+  /* small helpers */
+  .muted-center{text-align:center;color:#888;padding:12px}
+  .search-input{width:260px;padding:8px;border-radius:8px;border:1px solid #ddd}
+  .badge{padding:6px 10px;background:#f1f8f1;border-radius:8px;font-weight:700;color:var(--green)}
+  .flex-space{display:flex;gap:12px;align-items:center;justify-content:space-between}
+  .pill{padding:6px 10px;border-radius:999px;background:#eee;font-weight:700}
+  .form-row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media (max-width:900px){ .form-row{grid-template-columns:1fr} nav.sidebar{display:none} .container{flex-direction:column} }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Fresh Market — Admin Panel</h1>
+  <div>
+    <button id="logoutBtn" class="btn hidden">Logout</button>
+  </div>
+</header>
+
+<div class="container">
+  <nav class="sidebar" aria-label="Admin navigation">
+    <a href="#" data-tab="dashboard" class="active">📊 Dashboard</a>
+    <a href="#" data-tab="products">🛒 Product Management</a>
+    <a href="#" data-tab="orders">📦 Order Management</a>
+    <a href="#" data-tab="customers">👥 Customers</a>
+    <a href="#" data-tab="delivery">🚚 Delivery</a>
+    <a href="#" data-tab="reports">📑 Reports</a>
+    <a href="#" data-tab="settings">⚙️ Settings</a>
+  </nav>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="card">
+      <div class="flex-space">
+        <div>
+          <h2>Welcome, Admin</h2>
+          <p class="small">Overview & quick actions</p>
+        </div>
+        <div class="row">
+          <button id="btnNewProduct" class="btn">+ Add product</button>
+          <button id="seedBtn" class="btn ghost">Seed Demo</button>
+        </div>
+      </div>
+
+      <div style="margin-top:14px" class="grid cols-3">
+        <div class="stat">
+          <h3 id="statSales">₹0</h3>
+          <div class="tiny">Total Sales</div>
+        </div>
+        <div class="stat">
+          <h3 id="statStock">0</h3>
+          <div class="tiny">Total Stock Items</div>
+        </div>
+        <div class="stat">
+          <h3 id="statOut">0</h3>
+          <div class="tiny">Out of Stock</div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px" class="card">
+        <h3>Recent Orders</h3>
+        <div id="recentOrders"></div>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section id="products" class="card hidden">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h2>Product Management</h2>
+          <p class="small">Add / Edit products, manage batches & photos</p>
+        </div>
+        <div class="row">
+          <input id="productSearch" class="search-input" placeholder="Search products..." />
+          <button id="btnOpenAdd" class="btn">Add New Product</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <table>
+          <thead><tr><th>Photo</th><th>Name</th><th>Category</th><th>Unit</th><th>Price</th><th>Stock</th><th>Tag</th><th>Offer</th><th>Actions</th></tr></thead>
+          <tbody id="productTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ORDERS -->
+    <section id="orders" class="card hidden">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h2>Order Management</h2>
+          <p class="small">Accept / Reject / Assign / Change status</p>
+        </div>
+        <div class="row">
+          <select id="orderFilter">
+            <option value="all">All</option>
+            <option value="pending">Pending</option>
+            <option value="accepted">Accepted</option>
+            <option value="packing">Packing</option>
+            <option value="out_for_delivery">Out for delivery</option>
+            <option value="delivered">Delivered</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <table>
+          <thead><tr><th>Order #</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Assigned</th><th>Actions</th></tr></thead>
+          <tbody id="ordersTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section id="customers" class="card hidden">
+      <div class="flex-space">
+        <div>
+          <h2>Customers</h2>
+          <p class="small">View and update customer profiles</p>
+        </div>
+        <div>
+          <input id="customerSearch" class="search-input" placeholder="Search customers by name/email/mobile" />
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Actions</th></tr></thead>
+          <tbody id="customersTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- DELIVERY -->
+    <section id="delivery" class="card hidden">
+      <div class="flex-space">
+        <div>
+          <h2>Delivery Management</h2>
+          <p class="small">Create routes & slots, assign orders & simulate live tracking</p>
+        </div>
+        <div>
+          <button id="startTracking" class="btn">Start Tracking Sim</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px" class="card">
+        <div class="row">
+          <input id="routeName" placeholder="Route name (eg: Sector 12 - East)"/>
+          <input id="routeArea" placeholder="Area / Locality"/>
+          <input id="routeSlot" placeholder="Slot (eg: 10:00-12:00)"/>
+          <input id="routePerson" placeholder="Assign Person (optional)"/>
+          <button id="createRoute" class="btn">Create Route</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <h4>Routes</h4>
+        <div id="routesList"></div>
+      </div>
+
+      <div style="margin-top:12px" class="card">
+        <h4>Live Tracking (simulation)</h4>
+        <div id="trackingArea"></div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="reports" class="card hidden">
+      <h2>Reports</h2>
+      <p class="small">Filter orders and export CSV</p>
+
+      <div style="margin-top:12px" class="row">
+        <input id="reportFrom" type="date" />
+        <input id="reportTo" type="date" />
+        <select id="reportCategory">
+          <option value="all">All Categories</option>
+        </select>
+        <input id="reportArea" placeholder="Area (optional)"/>
+        <button id="btnFilter" class="btn">Filter</button>
+        <button id="btnExport" class="btn">Export CSV</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <table>
+          <thead><tr><th>Order#</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Area</th></tr></thead>
+          <tbody id="reportTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settings" class="card hidden">
+      <h2>Settings</h2>
+      <div style="margin-top:12px" class="grid">
+        <label>Change Admin Password
+          <input id="currentPass" type="password" placeholder="Current password (default admin123)"/>
+          <input id="newPass" type="password" placeholder="New password"/>
+          <button id="btnChangePass" class="btn">Change Password</button>
+        </label>
+
+        <label>Demo Data / Maintenance
+          <div class="row">
+            <button id="btnSeed" class="btn">Seed Demo Data</button>
+            <button id="btnClear" class="btn danger">Clear All Data</button>
+          </div>
+        </label>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>Fresh Market Admin — Demo. Data stored in browser localStorage.</footer>
+
+<!-- Modals -->
+<div id="loginModal" class="modal">
+  <div class="box">
+    <h3>🔐 Admin Login</h3>
+    <p class="tiny">Enter admin password to continue</p>
+    <div style="margin-top:10px">
+      <input id="adminPass" type="password" placeholder="Password" />
+      <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">
+        <button id="loginBtn" class="btn">Login</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit product modal -->
+<div id="productModal" class="modal hidden">
+  <div class="box">
+    <h3 id="productModalTitle">Add Product</h3>
+    <div style="display:grid;gap:10px;margin-top:10px">
+      <input id="prodId" class="hidden" />
+      <div class="form-row">
+        <label>Product name <input id="prodName" placeholder="Name" /></label>
+        <label>Category
+          <select id="prodCategory"></select>
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>Unit <input id="prodUnit" placeholder="eg: 1kg, 500g, 1L" /></label>
+        <label>Price (number) <input id="prodPrice" type="number" /></label>
+      </div>
+
+      <div class="form-row">
+        <label>Stock quantity <input id="prodStock" type="number" /></label>
+        <label>Offer (optional) <input id="prodOffer" /></label>
+      </div>
+
+      <label>Short description <input id="prodDesc" placeholder="Short desc (optional)"/></label>
+
+      <div class="form-row">
+        <label>Tag (Highlight)
+          <select id="prodTag">
+            <option value="">None</option>
+            <option value="best_deal">🔥 Best Deal</option>
+            <option value="offer_zone">⭐ Offer Zone</option>
+            <option value="today_veg">🥦 Today's Fresh Vegetables</option>
+          </select>
+        </label>
+        <label>Photo URL <input id="prodPhotoUrl" placeholder="https://..." /></label>
+      </div>
+
+      <label>Or upload photo <input id="prodPhotoFile" type="file" accept="image/*" /></label>
+      <div class="file-preview" id="prodPreview"></div>
+
+      <div class="row" style="justify-content:flex-end">
+        <button id="saveProd" class="btn">Save</button>
+        <button id="cancelProd" class="btn ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Order details modal -->
+<div id="orderModal" class="modal hidden">
+  <div class="box">
+    <h3>Order Details</h3>
+    <div id="orderDetails"></div>
+    <div style="margin-top:10px" class="row">
+      <select id="assignTo">
+        <option value="">Assign to (packer/delivery)</option>
+      </select>
+      <select id="orderStatusSelect">
+        <option value="pending">Pending</option>
+        <option value="accepted">Accepted</option>
+        <option value="packing">Packing</option>
+        <option value="out_for_delivery">Out for delivery</option>
+        <option value="delivered">Delivered</option>
+        <option value="rejected">Rejected</option>
+      </select>
+      <button id="saveOrderChanges" class="btn">Save</button>
+      <button id="closeOrderModal" class="btn ghost">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Customer edit modal -->
+<div id="customerModal" class="modal hidden">
+  <div class="box">
+    <h3>Edit Customer</h3>
+    <div style="display:grid;gap:8px;margin-top:8px">
+      <input id="custId" class="hidden"/>
+      <label>Name <input id="custName"/></label>
+      <label>Mobile <input id="custMobile"/></label>
+      <label>Email <input id="custEmail"/></label>
+      <label>Address <input id="custAddress"/></label>
+      <label>Password <input id="custPassword" type="password"/></label>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button id="saveCustomer" class="btn">Save</button>
+        <button id="cancelCustomer" class="btn ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================
+   Local storage utilities
+   ========================= */
+const LS = {
+  get(k, fallback) {
+    try { return JSON.parse(localStorage.getItem(k)) ?? fallback; }
+    catch(e){ return fallback; }
+  },
+  set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+};
+
+/* =========================
+   Default / initial state
+   ========================= */
+const DEFAULTS = {
+  adminPass: 'admin123',
+  products: [],
+  orders: [],
+  customers: [],
+  routes: [],
+  stats: { totalSales: 0 }
+};
+
+function ensureState(){
+  if(!localStorage.getItem('fm_admin_pass')) localStorage.setItem('fm_admin_pass', JSON.stringify(DEFAULTS.adminPass));
+  if(!localStorage.getItem('fm_products')) LS.set('fm_products', DEFAULTS.products);
+  if(!localStorage.getItem('fm_orders')) LS.set('fm_orders', DEFAULTS.orders);
+  if(!localStorage.getItem('fm_customers')) LS.set('fm_customers', DEFAULTS.customers);
+  if(!localStorage.getItem('fm_routes')) LS.set('fm_routes', DEFAULTS.routes);
+  if(!localStorage.getItem('fm_stats')) LS.set('fm_stats', DEFAULTS.stats);
+}
+ensureState();
+
+/* =========================
+   Utility helpers
+   ========================= */
+function uid(prefix='id'){ return prefix + '_' + Math.random().toString(36).slice(2,9); }
+function formatCurrency(n){ return '₹' + (Number(n) || 0); }
+function byId(id){ return document.getElementById(id); }
+function show(sectionId){
+  document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+  byId(sectionId).classList.remove('hidden');
+  document.querySelectorAll('nav.sidebar a').forEach(a=>a.classList.remove('active'));
+  const el = document.querySelector(`nav.sidebar a[data-tab="${sectionId}"]`);
+  if(el) el.classList.add('active');
+}
+
+/* =========================
+   Authentication
+   ========================= */
+const loginModal = byId('loginModal');
+const logoutBtn = byId('logoutBtn');
+
+function isLoggedIn(){ return sessionStorage.getItem('fm_logged') === '1'; }
+function requireLoginUI(){
+  if(!isLoggedIn()){
+    loginModal.classList.remove('hidden');
+    logoutBtn.classList.add('hidden');
+  } else {
+    loginModal.classList.add('hidden');
+    logoutBtn.classList.remove('hidden');
+  }
+}
+requireLoginUI();
+
+byId('loginBtn').addEventListener('click', ()=>{
+  const pw = byId('adminPass').value || '';
+  const correct = LS.get('fm_admin_pass', DEFAULTS.adminPass) || DEFAULTS.adminPass;
+  if(pw === correct){
+    sessionStorage.setItem('fm_logged','1');
+    requireLoginUI();
+    init(); // load admin data
+  } else {
+    alert('❌ Wrong password');
+  }
+});
+logoutBtn.addEventListener('click', ()=>{
+  sessionStorage.removeItem('fm_logged');
+  requireLoginUI();
+});
+
+/* If already logged in on page load, run init */
+if(isLoggedIn()) init();
+
+/* =========================
+   Navigation handling
+   ========================= */
+document.querySelectorAll('nav.sidebar a').forEach(a=>{
+  a.addEventListener('click', (e)=>{
+    e.preventDefault();
+    const tab = a.dataset.tab;
+    show(tab);
+    if(tab==='products') renderProductsTable();
+    if(tab==='orders') renderOrders();
+    if(tab==='customers') renderCustomers();
+    if(tab==='delivery') renderRoutes();
+    if(tab==='reports') prepareReport();
+    if(tab==='dashboard') updateDashboard();
+  });
+});
+
+/* =========================
+   Core data getters / setters
+   ========================= */
+function getProducts(){ return LS.get('fm_products', []); }
+function setProducts(list){ LS.set('fm_products', list); }
+function getOrders(){ return LS.get('fm_orders', []); }
+function setOrders(list){ LS.set('fm_orders', list); }
+function getCustomers(){ return LS.get('fm_customers', []); }
+function setCustomers(list){ LS.set('fm_customers', list); }
+function getRoutes(){ return LS.get('fm_routes', []); }
+function setRoutes(list){ LS.set('fm_routes', list); }
+function getStats(){ return LS.get('fm_stats', { totalSales:0 }); }
+function setStats(s){ LS.set('fm_stats', s); }
+
+/* =========================
+   Dashboard
+   ========================= */
+function updateDashboard(){
+  const stats = getStats();
+  byId('statSales').textContent = formatCurrency(stats.totalSales || 0);
+
+  const products = getProducts();
+  const totalStock = products.reduce((sum,p)=> sum + (Number(p.stock)||0), 0);
+  byId('statStock').textContent = totalStock;
+  const out = products.filter(p => Number(p.stock) <= 0).length;
+  byId('statOut').textContent = out;
+
+  const recent = getOrders().slice().reverse().slice(0,6);
+  const listEl = byId('recentOrders');
+  listEl.innerHTML = recent.length ? recent.map(o=>{
+    return `<div style="padding:8px;border-bottom:1px dashed #eee">
+      <strong>Order ${o.id}</strong> — <span class="small">${o.customer?.name||'Guest'}</span>
+      <div class="tiny">${(o.items||[]).map(i=>i.name+' x'+i.qty).join(', ')}</div>
+    </div>`;
+  }).join('') : '<div class="tiny">No recent orders</div>';
+}
+
+/* =========================
+   Product management UI
+   ========================= */
+
+const productModal = byId('productModal');
+const prodCategorySelect = byId('prodCategory');
+
+function populateCategoryOptions(){
+  const cats = ["Vegetables","Non-Vegetables","Fruits","Leafy Vegetables","Dairy & Others","Flower","Other"];
+  prodCategorySelect.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+  // report category dropdown
+  const rc = byId('reportCategory');
+  if(rc) rc.innerHTML = '<option value="all">All Categories</option>' + cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+populateCategoryOptions();
+
+byId('btnOpenAdd').addEventListener('click', ()=> openProductModal());
+byId('btnNewProduct')?.addEventListener('click', ()=> openProductModal());
+byId('seedBtn')?.addEventListener('click', seedDemoData);
+
+function openProductModal(product=null){
+  productModal.classList.remove('hidden');
+  byId('productModalTitle').textContent = product ? 'Edit Product' : 'Add Product';
+  if(product){
+    byId('prodId').value = product.id;
+    byId('prodName').value = product.name;
+    byId('prodDesc').value = product.desc || '';
+    byId('prodCategory').value = product.category || 'Other';
+    byId('prodUnit').value = product.unit || '';
+    byId('prodPrice').value = product.price || 0;
+    byId('prodOffer').value = product.offer || '';
+    byId('prodStock').value = product.stock || 0;
+    byId('prodPhotoUrl').value = product.photo || '';
+    byId('prodTag').value = product.tag || '';
+    showProductPreview(product.photo ? [product.photo] : []);
+  } else {
+    byId('prodId').value = '';
+    byId('prodName').value = '';
+    byId('prodDesc').value = '';
+    byId('prodCategory').value = 'Vegetables';
+    byId('prodUnit').value = '';
+    byId('prodPrice').value = '';
+    byId('prodOffer').value = '';
+    byId('prodStock').value = 0;
+    byId('prodPhotoUrl').value = '';
+    byId('prodTag').value = '';
+    showProductPreview([]);
+  }
+}
+
+/* handle photo file -> base64 */
+byId('prodPhotoFile').addEventListener('change', (e)=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    byId('prodPhotoUrl').value = fr.result; // base64 stored as photo URL
+    showProductPreview([fr.result]);
+  };
+  fr.readAsDataURL(f);
+});
+
+function showProductPreview(urls){
+  const preview = byId('prodPreview');
+  preview.innerHTML = '';
+  (urls||[]).forEach(u=>{
+    const img = document.createElement('img');
+    img.src = u;
+    preview.appendChild(img);
+  });
+}
+
+/* Save product */
+byId('saveProd').addEventListener('click', ()=>{
+  const id = byId('prodId').value || uid('prod');
+  const name = byId('prodName').value.trim();
+  if(!name) return alert('Product name required');
+  const product = {
+    id,
+    name,
+    desc: byId('prodDesc').value.trim(),
+    category: byId('prodCategory').value,
+    unit: byId('prodUnit').value.trim(),
+    price: Number(byId('prodPrice').value) || 0,
+    offer: byId('prodOffer').value.trim(),
+    stock: Number(byId('prodStock').value) || 0,
+    photo: byId('prodPhotoUrl').value || '',
+    tag: byId('prodTag').value || '',
+    batches: [] // batches can be added later
+  };
+  const products = getProducts();
+  const exists = products.find(p=>p.id===id);
+  if(exists){
+    const idx = products.findIndex(p=>p.id===id);
+    products[idx] = product;
+  } else {
+    products.push(product);
+  }
+  setProducts(products);
+  productModal.classList.add('hidden');
+  renderProductsTable();
+  updateDashboard();
+  alert('✅ Product saved');
+});
+
+/* cancel product */
+byId('cancelProd').addEventListener('click', ()=> productModal.classList.add('hidden'));
+
+/* render products table */
+function renderProductsTable(filterText=''){
+  const products = getProducts();
+  const tbody = byId('productTable');
+  const search = (filterText || byId('productSearch').value || '').trim().toLowerCase();
+  const rows = products.filter(p=> {
+    if(!search) return true;
+    return p.name.toLowerCase().includes(search) || (p.desc||'').toLowerCase().includes(search) || (p.category||'').toLowerCase().includes(search) || (p.unit||'').toLowerCase().includes(search);
+  }).map(p=>{
+    return `<tr>
+      <td><img class="img-thumb" src="${p.photo||'https://via.placeholder.com/120x90?text=No+Image'}" /></td>
+      <td><strong>${p.name}</strong><div class="tiny">${p.desc||''}</div></td>
+      <td>${p.category}</td>
+      <td>${p.unit||'—'}</td>
+      <td>${formatCurrency(p.price)}</td>
+      <td>${p.stock}</td>
+      <td>${p.tag ? p.tag : '—'}</td>
+      <td>${p.offer||'—'}</td>
+      <td class="actions">
+        <button class="btn" onclick="editProduct('${p.id}')">Edit</button>
+        <button class="btn ghost" onclick="manageBatches('${p.id}')">Batches</button>
+        <button class="btn ghost" onclick="deleteProduct('${p.id}')">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+  tbody.innerHTML = rows || `<tr><td colspan="9" class="muted">No products yet.</td></tr>`;
+}
+byId('productSearch').addEventListener('input', ()=> renderProductsTable());
+
+window.editProduct = function(id){
+  const p = getProducts().find(x=>x.id===id);
+  if(!p) return alert('Product not found');
+  openProductModal(p);
+}
+
+window.deleteProduct = function(id){
+  if(!confirm('Delete product?')) return;
+  const list = getProducts().filter(p=>p.id!==id);
+  setProducts(list);
+  renderProductsTable();
+  updateDashboard();
+}
+
+/* Batches modal (simple inline prompt) */
+window.manageBatches = function(productId){
+  const products = getProducts();
+  const p = products.find(x=>x.id===productId);
+  if(!p) return alert('Product not found');
+  const action = prompt(`Batches for ${p.name}\nType "view" to see batches, "add" to add, "remove:<batchId>" to remove.\n\nCurrent batches:\n${(p.batches||[]).map(b=>b.id+': '+b.qty+' units, '+(b.expiry||'no-expiry')).join('\n')}`);
+  if(!action) return;
+  if(action.toLowerCase() === 'view'){
+    alert('Batches:\n' + (p.batches||[]).map(b => `${b.id} — ${b.qty} units — expiry ${b.expiry||'—'}`).join('\n') || 'No batches');
+    return;
+  }
+  if(action.toLowerCase() === 'add'){
+    const qty = Number(prompt('Quantity to add', '10')) || 0;
+    const expiry = prompt('Expiry date (optional YYYY-MM-DD)') || '';
+    const batch = { id: uid('batch'), qty, expiry };
+    p.batches = p.batches || [];
+    p.batches.push(batch);
+    // update stock
+    p.stock = Number(p.stock || 0) + qty;
+    setProducts(products);
+    renderProductsTable();
+    updateDashboard();
+    alert('Batch added');
+    return;
+  }
+  if(action.toLowerCase().startsWith('remove:')){
+    const bid = action.split(':')[1];
+    p.batches = (p.batches||[]).filter(b => b.id !== bid);
+    setProducts(products);
+    renderProductsTable();
+    updateDashboard();
+    alert('batch removed if existed');
+    return;
+  }
+  alert('Unknown action');
+}
+
+/* =========================
+   Orders management
+   ========================= */
+
+function renderOrders(){
+  const orders = getOrders();
+  const filter = byId('orderFilter').value;
+  const list = orders.filter(o => filter === 'all' ? true : o.status === filter);
+  const tbody = byId('ordersTable');
+  tbody.innerHTML = list.map(o=>{
+    return `<tr>
+      <td>${o.id}</td>
+      <td>${o.date || ''}</td>
+      <td>${o.customer?.name || 'Guest'}</td>
+      <td>${(o.items||[]).map(it=> `${it.name} x${it.qty}`).join(', ')}</td>
+      <td>${formatCurrency(o.total)}</td>
+      <td>${o.status}</td>
+      <td>${o.assigned || '—'}</td>
+      <td>
+        <button class="btn" onclick="openOrder('${o.id}')">View</button>
+        ${o.status === 'pending' ? `<button class="btn ghost" onclick="acceptOrder('${o.id}')">Accept</button><button class="btn ghost" onclick="rejectOrder('${o.id}')">Reject</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="8" class="muted">No orders</td></tr>`;
+}
+byId('orderFilter').addEventListener('change', renderOrders);
+
+function acceptOrder(id){
+  const orders = getOrders();
+  const o = orders.find(x=>x.id===id);
+  if(!o) return;
+  o.status = 'accepted';
+  setOrders(orders);
+  renderOrders();
+  updateDashboard();
+  alert('Order accepted');
+}
+function rejectOrder(id){
+  const orders = getOrders();
+  const o = orders.find(x=>x.id===id);
+  if(!o) return;
+  o.status = 'rejected';
+  setOrders(orders);
+  renderOrders();
+  updateDashboard();
+  alert('Order rejected');
+}
+
+function openOrder(id){
+  const o = getOrders().find(x=>x.id===id);
+  if(!o) return alert('Order not found');
+  orderModal.classList.remove('hidden');
+  byId('orderDetails').innerHTML = `
+    <div><strong>Order ${o.id}</strong> — <span class="tiny">${o.date||''}</span></div>
+    <div style="margin-top:8px"><strong>Customer:</strong> ${(o.customer?.name) || 'Guest'} (${o.customer?.phone||''})</div>
+    <div style="margin-top:8px"><strong>Address:</strong> ${o.address || '—'}</div>
+    <div style="margin-top:8px"><strong>Items:</strong> ${(o.items||[]).map(i=>`${i.name} x${i.qty} — ${formatCurrency(i.price)}`).join('<br>')}</div>
+    <div style="margin-top:8px"><strong>Total:</strong> ${formatCurrency(o.total)}</div>
+  `;
+  // assignTo list (packers/delivery) combine with routes (simulate persons)
+  const assignTo = byId('assignTo'); assignTo.innerHTML = '<option value="">(none)</option>';
+  getRoutes().forEach(r => {
+    if(r.person) assignTo.innerHTML += `<option value="${r.person}">${r.person} — ${r.name}</option>`;
+  });
+  byId('orderStatusSelect').value = o.status;
+  byId('saveOrderChanges').onclick = ()=>{
+    const ass = byId('assignTo').value;
+    const st = byId('orderStatusSelect').value;
+    o.assigned = ass || o.assigned;
+    o.status = st;
+    setOrders(getOrders().map(x=> x.id===o.id ? o : x));
+    alert('Order updated');
+    orderModal.classList.add('hidden');
+    renderOrders();
+    updateDashboard();
+  };
+}
+byId('closeOrderModal').addEventListener('click', ()=> orderModal.classList.add('hidden'));
+
+/* =========================
+   Customers
+   ========================= */
+function renderCustomers(filterText=''){
+  const customers = getCustomers();
+  const tbody = byId('customersTable');
+  const search = (filterText || byId('customerSearch').value || '').trim().toLowerCase();
+  tbody.innerHTML = customers.filter(c=>{
+    if(!search) return true;
+    return (c.name||'').toLowerCase().includes(search) || (c.email||'').toLowerCase().includes(search) || (c.phone||'').toLowerCase().includes(search);
+  }).map(c=>{
+    return `<tr>
+      <td>${c.name}</td>
+      <td>${c.email}</td>
+      <td>${c.phone||'—'}</td>
+      <td>${c.address||'—'}</td>
+      <td>
+        <button class="btn" onclick="editCustomer('${c.id}')">Edit</button>
+        <button class="btn ghost" onclick="toggleBlockCustomer('${c.id}')">${c.blocked ? 'Unblock' : 'Block'}</button>
+        <button class="btn ghost" onclick="removeCustomer('${c.id}')">Remove</button>
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="5" class="muted">No customers</td></tr>`;
+}
+byId('customerSearch').addEventListener('input', ()=> renderCustomers());
+
+window.editCustomer = function(id){
+  const customers = getCustomers();
+  const c = customers.find(x=>x.id===id);
+  if(!c) return alert('Not found');
+  byId('custId').value = c.id;
+  byId('custName').value = c.name;
+  byId('custMobile').value = c.phone || '';
+  byId('custEmail').value = c.email || '';
+  byId('custAddress').value = c.address || '';
+  byId('custPassword').value = c.password || '';
+  byId('customerModal').classList.remove('hidden');
+}
+byId('saveCustomer').addEventListener('click', ()=>{
+  const id = byId('custId').value;
+  const customers = getCustomers();
+  const c = customers.find(x=>x.id===id);
+  if(!c) return alert('Customer not found');
+  c.name = byId('custName').value.trim();
+  c.phone = byId('custMobile').value.trim();
+  c.email = byId('custEmail').value.trim();
+  c.address = byId('custAddress').value.trim();
+  c.password = byId('custPassword').value;
+  setCustomers(customers);
+  byId('customerModal').classList.add('hidden');
+  renderCustomers();
+  alert('Customer updated');
+});
+byId('cancelCustomer').addEventListener('click', ()=> byId('customerModal').classList.add('hidden'));
+
+window.toggleBlockCustomer = function(id){
+  const customers = getCustomers();
+  const c = customers.find(x=>x.id===id);
+  c.blocked = !c.blocked;
+  setCustomers(customers);
+  renderCustomers();
+}
+window.removeCustomer = function(id){
+  if(!confirm('Remove customer?')) return;
+  setCustomers(getCustomers().filter(c=>c.id!==id));
+  renderCustomers();
+}
+
+/* =========================
+   Delivery: routes & tracking
+   ========================= */
+byId('createRoute').addEventListener('click', ()=>{
+  const name = byId('routeName').value.trim();
+  const area = byId('routeArea').value.trim();
+  const slot = byId('routeSlot').value.trim();
+  const person = byId('routePerson').value.trim() || ('Packer-' + Math.floor(Math.random()*900 + 100));
+  if(!name || !area || !slot) return alert('Fill route, area and slot');
+  const routes = getRoutes();
+  const route = { id: uid('route'), name, area, slot, person };
+  routes.push(route);
+  setRoutes(routes);
+  byId('routeName').value='';byId('routeArea').value='';byId('routeSlot').value='';byId('routePerson').value='';
+  renderRoutes();
+});
+
+function renderRoutes(){
+  const list = getRoutes();
+  const el = byId('routesList');
+  el.innerHTML = list.map(r=>`<div style="padding:10px;border:1px solid #eee;margin-bottom:8px;border-radius:8px">
+    <strong>${r.name}</strong> — <span class="tiny">${r.area} — ${r.slot}</span><br>
+    Assigned person: <span class="tag">${r.person}</span>
+    <div style="margin-top:8px">
+      <button class="btn" onclick="assignOrdersToRoute('${r.id}')">Assign Orders</button>
+      <button class="btn ghost" onclick="removeRoute('${r.id}')">Remove</button>
+    </div>
+  </div>`).join('') || '<div class="tiny">No routes yet.</div>';
+}
+window.removeRoute = function(id){
+  if(!confirm('Remove route?')) return;
+  setRoutes(getRoutes().filter(r=>r.id!==id));
+  renderRoutes();
+}
+window.assignOrdersToRoute = function(routeId){
+  const orders = getOrders().filter(o=> o.status === 'accepted' || o.status === 'packing');
+  if(orders.length===0) return alert('No accepted/packing orders to assign');
+  const r = getRoutes().find(x=>x.id===routeId);
+  const toAssign = orders.map(o=> o.id).join(', ');
+  if(!confirm(`Assign orders ${toAssign} to ${r.person}?`)) return;
+  const all = getOrders();
+  all.forEach(o=>{
+    if(o.status === 'accepted' || o.status === 'packing'){ o.assigned = r.person; o.status = 'out_for_delivery'; }
+  });
+  setOrders(all);
+  renderOrders();
+}
+
+/* Live tracking simulation */
+function startTrackingSimulation(){
+  const area = byId('trackingArea');
+  area.innerHTML = '';
+  const orders = getOrders().filter(o=> o.status === 'out_for_delivery');
+  if(orders.length===0) return area.innerHTML = '<div class="tiny">No active deliveries</div>';
+  orders.forEach(o=>{
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.style.padding = '10px';
+    div.style.marginBottom = '8px';
+    div.innerHTML = `<strong>Order ${o.id}</strong> — ${o.assigned||'—'} <div class="tiny">${o.address||''}</div><div class="tiny status">Location: initializing...</div>`;
+    area.appendChild(div);
+    // update mock location every 2s
+    let steps = 0;
+    const interval = setInterval(()=>{
+      steps++;
+      div.querySelector('.status').textContent = 'Location: ' + (Math.random()*100).toFixed(3) + ', ' + (Math.random()*100).toFixed(3) + ' (sim)';
+      if(steps>8){ clearInterval(interval); div.querySelector('.status').textContent = 'Delivered (sim)'; o.status='delivered'; setOrders(getOrders().map(x=> x.id===o.id?o:x)); renderOrders(); updateDashboard(); }
+    }, 2000);
+  });
+}
+byId('startTracking')?.addEventListener('click', startTrackingSimulation);
+
+/* =========================
+   Reports
+   ========================= */
+function prepareReport(){
+  renderReportTable(getOrders());
+}
+
+byId('btnFilter').addEventListener('click', ()=>{
+  const from = byId('reportFrom').value;
+  const to = byId('reportTo').value;
+  const cat = byId('reportCategory').value;
+  const area = byId('reportArea').value.trim().toLowerCase();
+  const orders = getOrders().filter(o=>{
+    if(from && new Date(o.date) < new Date(from)) return false;
+    if(to && new Date(o.date) > new Date(to+'T23:59:59')) return false;
+    if(cat !== 'all'){
+      // filter by items containing category
+      if(! (o.items||[]).some(i=> i.category === cat) ) return false;
+    }
+    if(area && (o.address||'').toLowerCase().indexOf(area) === -1) return false;
+    return true;
+  });
+  renderReportTable(orders);
+});
+
+function renderReportTable(items){
+  const tb = byId('reportTable');
+  tb.innerHTML = items.map(o=>`<tr>
+    <td>${o.id}</td>
+    <td>${o.date||''}</td>
+    <td>${o.customer?.name||'Guest'}</td>
+    <td>${(o.items||[]).map(it=>it.name+' x'+it.qty).join(', ')}</td>
+    <td>${formatCurrency(o.total)}</td>
+    <td>${o.address||''}</td>
+  </tr>`).join('') || `<tr><td colspan="6" class="muted">No orders</td></tr>`;
+}
+
+byId('btnExport').addEventListener('click', ()=>{
+  const rows = [['Order#','Date','Customer','Items','Total','Area']];
+  const tbl = byId('reportTable');
+  tbl.querySelectorAll('tr').forEach(tr=>{
+    const cols = Array.from(tr.querySelectorAll('td')).map(td=>td.textContent.trim());
+    if(cols.length) rows.push(cols);
+  });
+  if(rows.length===1) return alert('No rows to export');
+  const csv = rows.map(r=> r.map(c=> `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'report.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+/* =========================
+   Settings: change password, seed/clear demo data
+   ========================= */
+byId('btnChangePass').addEventListener('click', ()=>{
+  const cur = byId('currentPass').value;
+  const newp = byId('newPass').value;
+  const correct = LS.get('fm_admin_pass', DEFAULTS.adminPass);
+  if(cur !== correct) return alert('Current wrong');
+  if(!newp) return alert('New password required');
+  localStorage.setItem('fm_admin_pass', JSON.stringify(newp));
+  alert('Password changed. Use new password next time.');
+  byId('currentPass').value = byId('newPass').value = '';
+});
+
+byId('btnSeed').addEventListener('click', seedDemoData);
+byId('btnClear').addEventListener('click', ()=>{
+  if(!confirm('Clear ALL data? This cannot be undone in demo.')) return;
+  localStorage.removeItem('fm_products');
+  localStorage.removeItem('fm_orders');
+  localStorage.removeItem('fm_customers');
+  localStorage.removeItem('fm_routes');
+  localStorage.removeItem('fm_stats');
+  ensureState();
+  init();
+  alert('Data cleared');
+});
+
+/* =========================
+   Demo seed data
+   ========================= */
+function seedDemoData(){
+  const demoProducts = [
+    { id: uid('p'), name:'Potato', desc:'Potato (1kg)', category:'Vegetables', unit:'1kg', price:30, stock:120, offer:'', tag:'today_veg', photo:'https://source.unsplash.com/200x150/?potato', batches:[] },
+    { id: uid('p'), name:'Onion', desc:'Onion (1kg)', category:'Vegetables', unit:'1kg', price:28, stock:80, offer:'', tag:'today_veg', photo:'https://source.unsplash.com/200x150/?onion', batches:[] },
+    { id: uid('p'), name:'Tomato', desc:'Tomato (500g)', category:'Vegetables', unit:'500g', price:20, stock:72, offer:'', tag:'offer_zone', photo:'https://source.unsplash.com/200x150/?tomato', batches:[] },
+    { id: uid('p'), name:'Apple Pack', desc:'Fresh apples', category:'Fruits', unit:'1kg', price:150, stock:40, offer:'Save 20%', tag:'best_deal', photo:'https://source.unsplash.com/200x150/?apple', batches:[] },
+    { id: uid('p'), name:'Chicken', desc:'Chicken (1kg)', category:'Non-Vegetables', unit:'1kg', price:240, stock:30, photo:'https://source.unsplash.com/200x150/?chicken', tag:'', batches:[] },
+    { id: uid('p'), name:'Milk', desc:'Fresh Milk 1L', category:'Dairy & Others', unit:'1L', price:55, stock:200, photo:'https://source.unsplash.com/200x150/?milk', tag:'offer_zone', batches:[] }
+  ];
+  const customers = [
+    { id: uid('c'), name: 'John Doe', email:'john@example.com', phone:'9999999999', address:'Sector 12, Block A', password:'12345' },
+    { id: uid('c'), name: 'Jane Rao', email:'jane@example.com', phone:'8888888888', address:'Sector 5', password:'pass' }
+  ];
+  const orders = [
+    { id: uid('o'), date: new Date().toISOString().slice(0,10), customer: customers[0], address:'Sector 12, Block A', items:[ {name:'Potato', qty:2, price:30, category:'Vegetables'} ], total: 60, status:'pending', assigned:'' },
+    { id: uid('o'), date: new Date().toISOString().slice(0,10), customer: customers[1], address:'Sector 5', items:[ {name:'Milk', qty:2, price:55, category:'Dairy & Others'} ], total: 110, status:'accepted', assigned:'' }
+  ];
+  const routes = [ { id: uid('r'), name:'Sector 12 - East', area:'Sector 12', slot:'10:00-12:00', person:'Ravi' } ];
+
+  setProducts(demoProducts);
+  setCustomers(customers);
+  setOrders(orders);
+  setRoutes(routes);
+  setStats({ totalSales: 170 });
+  init();
+  alert('Demo data seeded');
+}
+
+/* =========================
+   Initialization & helpers
+   ========================= */
+function init(){
+  requireLoginUI();
+  updateDashboard();
+  renderProductsTable();
+  renderOrders();
+  renderCustomers();
+  renderRoutes();
+  prepareReport();
+  // show dashboard tab
+  show('dashboard');
+}
+window.init = init;
+
+/* seed check: if no products, we keep panel empty until seed */
+if(isLoggedIn()) init();
+
+/* =========================
+   Misc: accept simulated incoming orders (for demo)
+   ========================= */
+setInterval(()=>{
+  // occasionally simulate an incoming order if logged in and no orders
+  if(!isLoggedIn()) return;
+  if(getOrders().length > 50) return; // limit
+  if(Math.random() < 0.03){
+    const products = getProducts();
+    if(products.length === 0) return;
+    const p = products[Math.floor(Math.random()*products.length)];
+    const cust = { id: uid('c'), name: 'Guest_'+Math.floor(Math.random()*900), email: '' };
+    const order = {
+      id: uid('o'),
+      date: new Date().toISOString().slice(0,10),
+      customer: cust,
+      address: 'Random Area',
+      items: [ { name: p.name, qty: 1, price: p.price, category: p.category } ],
+      total: p.price,
+      status: 'pending',
+      assigned: ''
+    };
+    const all = getOrders();
+    all.push(order);
+    setOrders(all);
+    updateDashboard();
+    renderOrders();
+    // add customer record
+    const allC = getCustomers();
+    allC.push(cust);
+    setCustomers(allC);
+  }
+}, 3000);
+
+/* =========================
+   Small UX helpers (connect admin direct product open from index)
+   ========================= */
+/* Expose a function to quickly add product (used by other pages if desired) */
+window.adminAddProduct = function(product){
+  const products = getProducts();
+  product.id = product.id || uid('p');
+  products.push(product);
+  setProducts(products);
+  renderProductsTable();
+  updateDashboard();
+}
+
+/* Expose a function that returns products for front-end pages */
+window.getAdminProducts = function(){ return getProducts(); }
+
+/* Expose function to seed demo quickly */
+byId('seedBtn')?.addEventListener('click', seedDemoData);
+
+/* attach some UI elements */
+byId('productSearch').addEventListener('keypress', (e)=>{ if(e.key==='Enter') renderProductsTable(); });
+
+/* show initial demo note if locked out */
+if(!isLoggedIn()){
+  console.log('Admin locked. Open admin.html and login with admin123 (default) to manage data.');
+}
+</script>
+</body>
+</html>
